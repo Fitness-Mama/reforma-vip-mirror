@@ -958,6 +958,7 @@ radial-gradient(circle at 40% 90%, rgba(255, 224, 160, .6) 0 5px, transparent 7p
 </div></footer>
 
 <div class="vipm" id="vipm" role="dialog" aria-modal="true" aria-label="Acces VIP" aria-hidden="true"><div class="vipm__box"><button class="vipm__close" type="button" aria-label="Închide">×</button><div class="vipm__host"></div></div></div>
+<div class="vipm" id="freem" role="dialog" aria-modal="true" aria-label="Înscriere gratuită" aria-hidden="true"><div class="vipm__box"><button class="vipm__close" type="button" aria-label="Închide">×</button><div class="vipm__host"><div class="gc-slot" data-gc-slot="3" data-gc-lazy style="--gc-min:400px;--gc-max:700px"></div></div></div></div>
 <script>
 (function(){
 // Effects (design «Milk & Blue»): plain script, no imports, safe to inline (preview.mjs) and to re-run.
@@ -1280,19 +1281,7 @@ saveStored(utm);
 restoreUrl(utm);
 mountWidgets(utm);
 // «Mă înscriu gratuit» in the free card: the form opens right there (its own widget copy, loaded on the first click).
-document.querySelectorAll('[data-open-form]').forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    const box = document.getElementById(btn.dataset.openForm);
-    if (!box || !WIDGET_HTML) return; // no widget configured: the link scrolls to #inscriere
-    e.preventDefault();
-    box.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
-    btn.closest('.tar__buy')?.classList.add('is-open');
-    const slot = box.querySelector('[data-gc-lazy]');
-    if (slot && !slot.dataset.mounted) { slot.dataset.mounted = '1'; mountWidgets(utm, [slot]); }
-    box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  });
-});
+// data-open-form handled by freeJs (popup modal) instead of in-card open, see below
 // The VIP payment page gets the same labels as the form.
 document.querySelectorAll('a[data-vip][href]').forEach((a) => { a.href = withUtm(a.href, utm); });
 
@@ -1300,6 +1289,11 @@ const startPixel = () => loadPixel(cfg.pixelId, ROOT.dataset.pixelEvent);
 if (document.readyState === 'complete') setTimeout(startPixel, 0);
 else window.addEventListener('load', () => setTimeout(startPixel, 0), { once: true });
 
+(function(){var m=document.getElementById('freem');var btn=document.querySelector('[data-open-form="forma-gratuit"]');if(!m||!btn)return;var host=m.querySelector('.vipm__host'),close=m.querySelector('.vipm__close'),mounted=false,before=null,lock='';
+function mountFree(){if(mounted)return;mounted=true;var slot=host.querySelector('[data-gc-lazy]');if(slot)mountWidgets(utm,[slot]);}
+function shut(){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.style.overflow=lock;btn.setAttribute('aria-expanded','false');if(before&&before.focus)before.focus();}
+btn.addEventListener('click',function(e){e.preventDefault();before=document.activeElement;lock=document.body.style.overflow;mountFree();m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';btn.setAttribute('aria-expanded','true');close.focus();});
+close.addEventListener('click',shut);m.addEventListener('click',function(e){if(e.target===m)shut();});m.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();shut();}});})();
 })();
 (function(){var m=document.getElementById('vipm');if(!m)return;var host=m.querySelector('.vipm__host'),close=m.querySelector('.vipm__close'),mounted=false,before=null,lock='';var HASH='e8513e98e5d001603202489df40650c23603e9b3',WID='1702866';
 function mount(){if(mounted)return;mounted=true;var sc=document.createElement('script');sc.id=HASH;sc.src='https://fitnessmama.school/pl/lite/widget/script?id='+WID;sc.onload=function(){document.dispatchEvent(new Event('StartWidget'+HASH));};host.appendChild(sc);}
